@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <base target="_top">
+  <style>
+    /* =========================================
+       DESIGN SYSTEM (LIGHT & DARK THEMES)
+       ========================================= */
+    :root {
+      --bg-light: #F7F9F8;
+      --white: #FFFFFF;
+      --sage: #EAF0EA;
+      --evergreen: #285843;
+      --charcoal: #252925;
+      --border-grey: #D1D5DB;
+      --text-muted: #666;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      --font-main: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    /* Dark Mode Overrides */
+    [data-theme="dark"] {
+      --bg-light: #121613;
+      --white: #1C221E;
+      --sage: #28362D;
+      --evergreen: #6DBE94;
+      --charcoal: #EAF0EA;
+      --border-grey: #3A4B41;
+      --text-muted: #9CAFA3;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-main); }
+    
+    body { 
+      background-color: var(--bg-light); 
+      color: var(--charcoal); 
+      line-height: 1.5; 
+      padding: 20px 10px; 
+      transition: background-color 0.3s, color 0.3s;
+    }
+    
+    /* The Desktop "Phone" Frame */
+    .app-container { 
+      max-width: 600px; 
+      margin: 0 auto; 
+      padding: 30px 20px; 
+      background-color: var(--white);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+      transition: background-color 0.3s;
+    }
+
+    /* Mobile optimization */
+    @media (max-width: 640px) {
+      body { padding: 0; background-color: var(--white); }
+      .app-container { border-radius: 0; box-shadow: none; padding: 20px 15px; min-height: 100vh; }
+    }
+
+    /* Header & Theme Toggle */
+    .top-bar { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+    .theme-toggle { background: var(--sage); border: none; color: var(--evergreen); padding: 8px 12px; border-radius: 20px; cursor: pointer; font-weight: 600; font-size: 13px; }
+    
+    .screen { display: none; animation: slideUpFade 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+    .screen.active { display: block; }
+    
+    @keyframes slideUpFade { 
+      from { opacity: 0; transform: translateY(15px); } 
+      to { opacity: 1; transform: translateY(0); } 
+    }
+
+    /* Progress Bar */
+    .progress-container { width: 100%; height: 6px; background-color: var(--sage); border-radius: 10px; margin-bottom: 30px; overflow: hidden; }
+    .progress-bar { height: 100%; background-color: var(--evergreen); border-radius: 10px; width: 5%; transition: width 0.8s cubic-bezier(0.1, 0.8, 0.2, 1); box-shadow: 0 0 8px rgba(40, 88, 67, 0.4); }
+
+    h1 { font-size: 22px; color: var(--evergreen); margin-bottom: 10px; font-weight: 800; letter-spacing: -0.5px; }
+    h2 { font-size: 18px; color: var(--charcoal); margin-bottom: 15px; font-weight: 700; letter-spacing: -0.3px; }
+    p { font-size: 15px; color: var(--charcoal); margin-bottom: 15px; }
+    .helper-text { font-size: 13px; color: var(--text-muted); display: block; margin-top: 4px; font-weight: 400; line-height: 1.4; }
+    .highlight { color: var(--evergreen); font-weight: 800; background: var(--sage); padding: 0 4px; border-radius: 4px; }
+    
+    /* Countdown Banner */
+    .countdown-banner { background: var(--sage); color: var(--evergreen); text-align: center; padding: 10px; border-radius: 8px; font-weight: 700; font-size: 13px; margin-bottom: 20px; border: 1px solid var(--border-grey); }
+
+    .badges { margin-bottom: 20px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .badge { background-color: var(--sage); color: var(--evergreen); font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 20px; letter-spacing: 0.3px; }
+
+    /* Cards */
+    .card { 
+      background-color: var(--sage); 
+      border-radius: 14px; 
+      padding: 20px; 
+      margin-bottom: 16px; 
+      border: 1px solid rgba(40, 88, 67, 0.05); 
+      box-shadow: 0 4px 6px rgba(0,0,0,0.02); 
+      transition: transform 0.2s;
+    }
+    .card.white-card { background-color: var(--white); border: 1px solid var(--border-grey); }
+    
+    .option-label { display: flex; align-items: flex-start; padding: 14px 0; cursor: pointer; font-size: 15px; border-bottom: 1px solid var(--border-grey); transition: background 0.2s; }
+    .option-label:hover { background: rgba(0,0,0,0.02); }
+    .option-label:last-child { border-bottom: none; }
+    .option-label input[type="radio"], .option-label input[type="checkbox"] { margin-right: 12px; margin-top: 4px; accent-color: var(--evergreen); width: 20px; height: 20px; flex-shrink: 0; cursor: pointer; }
+    
+    .option-text-container { display: flex; flex-direction: column; }
+    .option-title { font-weight: 600; color: var(--charcoal); }
+
+    /* Accordions */
+    .accordion { border: 1px solid var(--border-grey); border-radius: 12px; margin-bottom: 12px; background: var(--white); overflow: hidden; transition: all 0.3s ease; }
+    .accordion-header { padding: 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 700; background: var(--white); transition: background 0.2s; }
+    .accordion-header span.show-text { color: var(--evergreen); font-size: 13px; font-weight: 700; background: var(--sage); padding: 4px 10px; border-radius: 20px; }
+    .accordion.open .accordion-header { background: var(--sage); border-bottom: 1px solid var(--border-grey); }
+    .accordion-content { display: none; padding: 16px; border-top: 1px solid var(--border-grey); background: var(--white); }
+    .accordion.open .accordion-content { display: block; animation: slideUpFade 0.3s ease; }
+    
+    /* Trust Cards */
+    .trust-card { background: var(--white); border: 1px solid var(--border-grey); border-radius: 12px; padding: 18px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
+    .trust-card h3 { font-size: 15px; margin-bottom: 15px; color: var(--charcoal); font-weight: 700; }
+    .segmented-control { display: flex; gap: 10px; }
+    .segment-btn { flex: 1; text-align: center; padding: 12px 4px; border: 2px solid var(--border-grey); border-radius: 10px; font-size: 13px; font-weight: 700; color: var(--text-muted); cursor: pointer; transition: all 0.2s; background: var(--white); }
+    .segment-btn.selected { background: var(--sage); border-color: var(--evergreen); color: var(--evergreen); box-shadow: 0 4px 10px rgba(40, 88, 67, 0.15); transform: translateY(-1px); }
+
+    /* Read More & Inputs */
+    .read-more-btn { font-size: 13px; color: var(--evergreen); cursor: pointer; font-weight: 700; margin-bottom: 10px; display: inline-block; background: var(--sage); padding: 6px 12px; border-radius: 6px; transition: background 0.2s; text-decoration: none; }
+    .read-more-content { display: none; background: var(--white); padding: 15px; border-radius: 10px; font-size: 14px; margin-bottom: 15px; border-left: 4px solid var(--evergreen); line-height: 1.6; color: var(--charcoal); }
+    
+    .text-input-box { display: none; margin-top: 10px; padding: 14px; border: 2px solid var(--border-grey); border-radius: 10px; width: 100%; font-family: var(--font-main); font-size: 15px; transition: all 0.2s; background: var(--white); color: var(--charcoal); }
+    .text-input-box:focus { outline: none; border-color: var(--evergreen); box-shadow: 0 0 0 4px rgba(40, 88, 67, 0.1); }
+
+    /* Buttons */
+    .btn { 
+      width: 100%; padding: 18px; background-color: var(--evergreen); color: #FFFFFF; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 24px; transition: all 0.2s ease; box-shadow: 0 6px 15px rgba(40, 88, 67, 0.25); letter-spacing: 0.5px;
+    }
+    .btn:disabled { background-color: var(--border-grey); cursor: not-allowed; box-shadow: none; color: var(--text-muted); }
+    .btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 5px rgba(40, 88, 67, 0.2); }
+    
+    .btn-secondary { background-color: transparent; color: var(--evergreen); border: 2px solid var(--evergreen); margin-top: 12px; box-shadow: none; }
+    .btn-secondary:active:not(:disabled) { background-color: var(--sage); transform: translateY(2px); }
+
+    .btn-whatsapp { background-color: #25D366; color: #FFF; box-shadow: 0 6px 15px rgba(37, 211, 102, 0.25); display: flex; align-items: center; justify-content: center; gap: 10px; }
+    
+    .success-banner { background-color: #E8F5E9; color: #2E7D32; padding: 15px; border-radius: 12px; font-size: 14px; font-weight: 700; text-align: center; margin-bottom: 20px; display: none; border-left: 5px solid #4CAF50; animation: slideUpFade 0.3s ease; box-shadow: 0 4px 12px rgba(76, 175, 80, 0.15); }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  
+  <div class="top-bar">
+    <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌙 Dark Mode</button>
+  </div>
+
+  <div class="progress-container">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <!-- SCREEN 1 -->
+  <div class="screen active" id="screen-1">
+    
+    <div class="countdown-banner">
+      <span id="countdown">Calculating time remaining...</span>
+    </div>
+
+    <div class="card">
+      <h1>Welcome to the Digital Health Information Survey</h1>
+      <p>My name is Ian, and my research aims to understand how adults (18+) in Thika find and use health and medicine information online.</p>
+      <span class="read-more-btn" onclick="toggleReadMore('rm-1')">Read more ⌄</span>
+      <div class="read-more-content" id="rm-1">
+        <p><strong>Study Purpose:</strong> This study is part of my Pharmacy practice research at Mount Kenya University. Participation takes about 5 minutes.</p>
+        <p><strong>Confidentiality:</strong> We do not ask for your name, phone number or email address. Your responses will be handled confidentially and used for this academic research.</p>
+      </div>
+    </div>
+    <div class="card white-card">
+      <h2>Do you agree to take part in this study?</h2>
+      <label class="option-label"><input type="radio" name="consent" value="yes" onclick="toggleBtn('btn-start', true)"><div class="option-text-container"><span class="option-title">Yes, I agree to participate.</span></div></label>
+      <label class="option-label"><input type="radio" name="consent" value="no" onclick="toggleBtn('btn-start', true)"><div class="option-text-container"><span class="option-title">No, I do not wish to participate.</span></div></label>
+    </div>
+    <button class="btn" id="btn-start" disabled onclick="checkConsent()">START SCREENING</button>
+  </div>
+
+  <!-- SCREEN 2 -->
+  <div class="screen" id="screen-2">
+    <h2>Let's check if this survey is right for you.</h2>
+    <p class="helper-text" style="margin-bottom: 20px;">Please answer these three quick questions.</p>
+    <div class="card">
+      <h2>1. Which age group do you belong to?</h2>
+      <label class="option-label"><input type="radio" name="age" value="under18"><div class="option-text-container"><span class="option-title">Under 18 years</span></div></label>
+      <label class="option-label"><input type="radio" name="age" value="18-24"><div class="option-text-container"><span class="option-title">18–24 years</span></div></label>
+      <label class="option-label"><input type="radio" name="age" value="25-34"><div class="option-text-container"><span class="option-title">25–34 years</span></div></label>
+      <label class="option-label"><input type="radio" name="age" value="35-44"><div class="option-text-container"><span class="option-title">35–44 years</span></div></label>
+      <label class="option-label"><input type="radio" name="age" value="45-54"><div class="option-text-container"><span class="option-title">45–54 years</span></div></label>
+      <label class="option-label"><input type="radio" name="age" value="55+"><div class="option-text-container"><span class="option-title">55 years and above</span></div></label>
+    </div>
+    <div class="card">
+      <h2>2. Which part of Thika Municipality do you live in?</h2>
+      <label class="option-label"><input type="radio" name="ward" value="township"><div class="option-text-container"><span class="option-title">Township Ward</span></div></label>
+      <label class="option-label"><input type="radio" name="ward" value="kamenu"><div class="option-text-container"><span class="option-title">Kamenu Ward</span></div></label>
+      <label class="option-label"><input type="radio" name="ward" value="hospital"><div class="option-text-container"><span class="option-title">Hospital Ward</span></div></label>
+      <label class="option-label"><input type="radio" name="ward" value="gatuanyaga"><div class="option-text-container"><span class="option-title">Gatuanyaga Ward</span></div></label>
+      <label class="option-label"><input type="radio" name="ward" value="ngoliba"><div class="option-text-container"><span class="option-title">Ngoliba Ward</span></div></label>
+      <label class="option-label"><input type="radio" name="ward" value="not-sure"><div class="option-text-container"><span class="option-title">In Thika, but not sure of my ward</span></div></label>
+      <label class="option-label"><input type="radio" name="ward" value="outside"><div class="option-text-container"><span class="option-title">Outside Thika Municipality</span></div></label>
+      <span class="read-more-btn" onclick="toggleReadMore('rm-ward')">Read more ⌄ (See estate descriptions)</span>
+      <div class="read-more-content" id="rm-ward"><p><strong>Township:</strong> Includes Section 9, Makongeni, Kiandutu.</p><p><strong>Kamenu:</strong> Includes Kiganjo, Muguga.</p></div>
+    </div>
+    <div class="card">
+      <h2>3. Have you used the internet at least once in the past 7 days?</h2>
+      <label class="option-label"><input type="radio" name="internet" value="yes"><div class="option-text-container"><span class="option-title">Yes</span></div></label>
+      <label class="option-label"><input type="radio" name="internet" value="no"><div class="option-text-container"><span class="option-title">No</span></div></label>
+    </div>
+    <button class="btn" onclick="checkEligibility()">CHECK ELIGIBILITY</button>
+    <button class="btn btn-secondary" onclick="nextScreen('screen-1', 5)">Go Back</button>
+  </div>
+
+  <!-- SCREEN 3 -->
+  <div class="screen" id="screen-3">
+    <h2>A little about you.</h2>
+    <p class="helper-text" style="margin-bottom: 20px;">This helps us understand who is taking part. None of this identifies you.</p>
+    <div class="card">
+      <h2>4. Which of the following best describes your gender?</h2>
+      <label class="option-label"><input type="radio" name="gender" value="woman" onclick="validateProfile()"><div class="option-text-container"><span class="option-title">Woman</span></div></label>
+      <label class="option-label"><input type="radio" name="gender" value="man" onclick="validateProfile()"><div class="option-text-container"><span class="option-title">Man</span></div></label>
+      <label class="option-label"><input type="radio" name="gender" value="other" onclick="validateProfile()"><div class="option-text-container"><span class="option-title">Other</span></div></label>
+      <span class="read-more-btn" onclick="toggleReadMore('rm-gender')">Read more ⌄</span>
+      <div class="read-more-content" id="rm-gender"><p>Includes non-binary, another gender identity, or if you prefer to self-describe.</p></div>
+      <label class="option-label"><input type="radio" name="gender" value="prefer-not" onclick="validateProfile()"><div class="option-text-container"><span class="option-title">Prefer not to say</span></div></label>
+    </div>
+    <div class="card">
+      <h2>5. Which best describes your main daily role?</h2>
+      <label class="option-label"><input type="radio" name="role" value="student" onclick="validateProfile();"><div class="option-text-container"><span class="option-title">Student</span><span class="helper-text">University, college or TVET student.</span></div></label>
+      <label class="option-label"><input type="radio" name="role" value="employed" onclick="validateProfile();"><div class="option-text-container"><span class="option-title">Salaried employee</span><span class="helper-text">Public or private sector employment.</span></div></label>
+      <label class="option-label"><input type="radio" name="role" value="business" onclick="validateProfile();"><div class="option-text-container"><span class="option-title">Self-employed or business</span><span class="helper-text">Running your own business, trade or informal work.</span></div></label>
+      <label class="option-label"><input type="radio" name="role" value="other" onclick="toggleTextInput('role-other-text', true); validateProfile();"><div class="option-text-container"><span class="option-title">Other</span></div></label>
+      <input type="text" class="text-input-box" id="role-other-text" placeholder="Please specify (optional)">
+    </div>
+    <div class="card">
+      <h2>6. Does your current education, training or work involve healthcare, medicine or pharmacy?</h2>
+      <span class="read-more-btn" onclick="toggleReadMore('rm-health')">Read more ⌄</span>
+      <div class="read-more-content" id="rm-health"><p>This helps us describe respondents with a healthcare-related background.</p></div>
+      <label class="option-label"><input type="radio" name="health_bg" value="yes" onclick="validateProfile()"><div class="option-text-container"><span class="option-title">Yes</span></div></label>
+      <label class="option-label"><input type="radio" name="health_bg" value="no" onclick="validateProfile()"><div class="option-text-container"><span class="option-title">No</span></div></label>
+      <label class="option-label"><input type="radio" name="health_bg" value="prefer-not" onclick="validateProfile()"><div class="option-text-container"><span class="option-title">Prefer not to say</span></div></label>
+    </div>
+    <button class="btn" id="btn-profile" disabled onclick="nextScreen('screen-4', 25)">CONTINUE</button>
+    <button class="btn btn-secondary" onclick="nextScreen('screen-2', 15)">Go Back</button>
+  </div>
+
+  <!-- SCREEN 4 -->
+  <div class="screen" id="screen-4">
+    <h2>How have you interacted with health information online in the past 3 months?</h2>
+    <span class="read-more-btn" onclick="toggleReadMore('rm-hub')">Read more ⌄</span>
+    <div class="read-more-content" id="rm-hub"><p>Think about health, illness, medicines, treatment or general wellbeing information you encountered online.</p></div>
+    <div class="card">
+      <label class="option-label"><input type="radio" name="interaction" value="searched"><div class="option-text-container"><span class="option-title">I searched for it</span><span class="helper-text">I deliberately looked for health or medicine information online.</span></div></label>
+      <label class="option-label"><input type="radio" name="interaction" value="chance"><div class="option-text-container"><span class="option-title">I came across it by chance</span><span class="helper-text">I saw or received health information while browsing, scrolling or chatting, without looking for it.</span></div></label>
+      <label class="option-label"><input type="radio" name="interaction" value="both"><div class="option-text-container"><span class="option-title">Both</span><span class="helper-text">I deliberately searched for information and also came across it by chance.</span></div></label>
+      <label class="option-label"><input type="radio" name="interaction" value="neither"><div class="option-text-container"><span class="option-title">Neither</span><span class="helper-text">I did not search for or come across health or medicine information online.</span></div></label>
+      <label class="option-label"><input type="radio" name="interaction" value="not-sure"><div class="option-text-container"><span class="option-title">Not sure / Cannot remember</span></div></label>
+    </div>
+    <button class="btn" onclick="evaluateInteraction()">CONTINUE</button>
+    <button class="btn btn-secondary" onclick="nextScreen('screen-3', 25)">Go Back</button>
+  </div>
+
+  <!-- SCREEN 5 -->
+  <div class="screen" id="screen-5">
+    <div class="success-banner" id="success-banner">✅ Your selected sources have been recorded. You can continue to the next question.</div>
+    <h2>Where do you look for health or medicine information online?</h2>
+    <div class="badges"><span class="badge">Past 3 months</span><span class="badge">Select all that apply</span></div>
+    <div class="accordion" id="acc-src-1">
+      <div class="accordion-header" onclick="toggleAccordion(this)"><span>1. Search and health websites</span> <span class="show-text">Show choices ⌄</span></div>
+      <div class="accordion-content">
+        <label class="option-label"><input type="checkbox" name="src_search" class="src-cb group-1"><div class="option-text-container"><span class="option-title">Search engines</span><span class="helper-text">Google Search, Bing and similar services.</span></div></label>
+        <label class="option-label"><input type="checkbox" name="src_health_web" class="src-cb group-1"><div class="option-text-container"><span class="option-title">Health and medicine websites</span><span class="helper-text">WHO, Ministry of Health and medical information websites.</span></div></label>
+        <label class="option-label"><input type="checkbox" name="src_health_service" class="src-cb group-1"><div class="option-text-container"><span class="option-title">Health-service websites</span><span class="helper-text">Hospital, clinic and pharmacy websites or portals.</span></div></label>
+      </div>
+    </div>
+    <div class="accordion" id="acc-src-2">
+      <div class="accordion-header" onclick="toggleAccordion(this)"><span>2. Social media and videos</span> <span class="show-text">Show choices ⌄</span></div>
+      <div class="accordion-content">
+        <label class="option-label"><input type="checkbox" name="src_social" class="src-cb group-2"><div class="option-text-container"><span class="option-title">Social media platforms</span><span class="helper-text">TikTok, Facebook, Instagram, X.</span></div></label>
+        <label class="option-label"><input type="checkbox" name="src_video" class="src-cb group-2"><div class="option-text-container"><span class="option-title">Video platforms</span><span class="helper-text">YouTube and other video-sharing services.</span></div></label>
+      </div>
+    </div>
+    <div class="accordion" id="acc-src-3">
+      <div class="accordion-header" onclick="toggleAccordion(this)"><span>3. Messaging and online communities</span> <span class="show-text">Show choices ⌄</span></div>
+      <div class="accordion-content">
+        <label class="option-label"><input type="checkbox" name="src_messaging" class="src-cb group-3"><div class="option-text-container"><span class="option-title">Messaging apps and peer groups</span><span class="helper-text">WhatsApp, Telegram and Messenger.</span></div></label>
+        <label class="option-label"><input type="checkbox" name="src_forum" class="src-cb group-3"><div class="option-text-container"><span class="option-title">Online health forums</span><span class="helper-text">Dedicated health discussion forums.</span></div></label>
+      </div>
+    </div>
+    <div class="accordion" id="acc-src-4">
+      <div class="accordion-header" onclick="toggleAccordion(this)"><span>4. AI tools and chatbots</span> <span class="show-text">Show choices ⌄</span></div>
+      <div class="accordion-content">
+        <label class="option-label"><input type="checkbox" name="src_ai_general" class="src-cb group-4"><div class="option-text-container"><span class="option-title">General AI assistants</span><span class="helper-text">ChatGPT, Gemini, Copilot and Meta AI.</span></div></label>
+        <label class="option-label"><input type="checkbox" name="src_ai_health" class="src-cb group-4"><div class="option-text-container"><span class="option-title">Health-specific chatbots</span><span class="helper-text">Automated tools supplied by clinics or health agencies.</span></div></label>
+      </div>
+    </div>
+    <div class="accordion" id="acc-src-5" style="background:var(--white);">
+      <div class="accordion-content" style="display:block; border-top:none;">
+        <label class="option-label"><input type="checkbox" id="src_other_cb" name="src_other" onclick="toggleTextInput('src-other-text', this.checked)"><div class="option-text-container"><span class="option-title">Other source</span></div></label>
+        <input type="text" class="text-input-box" id="src-other-text" placeholder="Please specify (optional)">
+        <label class="option-label" style="margin-top:10px; border-top:1px solid var(--border-grey);"><input type="checkbox" id="src_cannot_remember" class="mutual-exclusive" onclick="clearOtherSources(this)"><div class="option-text-container"><span class="option-title">Cannot remember which source I used</span></div></label>
+      </div>
+    </div>
+    <button class="btn" onclick="validateAndSaveSources()">CONTINUE</button>
+    <button class="btn btn-secondary" onclick="nextScreen('screen-4', 25)">Go Back</button>
+  </div>
+
+  <!-- SCREEN 6 -->
+  <div class="screen" id="screen-6">
+    <h2>What health topics have you <span class="highlight">searched for</span> online?</h2>
+    <div class="badges"><span class="badge">Past 3 months</span><span class="badge">Select all that apply</span></div>
+    <div class="accordion">
+      <div class="accordion-header" onclick="toggleAccordion(this)"><span>1. Symptoms and conditions</span> <span class="show-text">Show choices ⌄</span></div>
+      <div class="accordion-content">
+        <label class="option-label"><input type="checkbox" name="t1_symptoms"><div class="option-text-container"><span class="option-title">Symptoms and possible causes</span></div></label>
+        <label class="option-label"><input type="checkbox" name="t1_conditions"><div class="option-text-container"><span class="option-title">Specific illnesses or health conditions</span></div></label>
+      </div>
+    </div>
+    <div class="accordion">
+      <div class="accordion-header" onclick="toggleAccordion(this)"><span>2. Medicines and treatment</span> <span class="show-text">Show choices ⌄</span></div>
+      <div class="accordion-content">
+        <label class="option-label"><input type="checkbox" name="t1_med_use"><div class="option-text-container"><span class="option-title">Medicine use and dosage</span></div></label>
+        <label class="option-label"><input type="checkbox" name="t1_side_effects"><div class="option-text-container"><span class="option-title">Side effects, warnings and interactions</span></div></label>
+        <label class="option-label"><input type="checkbox" name="t1_treatment"><div class="option-text-container"><span class="option-title">Treatment options</span></div></label>
+      </div>
+    </div>
+    <div class="accordion">
+      <div class="accordion-header" onclick="toggleAccordion(this)"><span>3. Prevention and wellbeing</span> <span class="show-text">Show choices ⌄</span></div>
+      <div class="accordion-content">
+        <label class="option-label"><input type="checkbox" name="t1_prevention"><div class="option-text-container"><span class="option-title">Disease prevention and vaccines</span></div></label>
+        <label class="option-label"><input type="checkbox" name="t1_srh"><div class="option-text-container"><span class="option-title">Sexual and reproductive health</span></div></label>
+        <label class="option-label"><input type="checkbox" name="t1_mental"><div class="option-text-container"><span class="option-title">Mental health and wellbeing</span></div></label>
+        <label class="option-label"><input type="checkbox" name="t1_nutrition"><div class="option-text-container"><span class="option-title">Nutrition, diet and fitness</span></div></label>
+      </div>
+    </div>
+    <div class="accordion">
+      <div class="accordion-header" onclick="toggleAccordion(this)"><span>4. Healthcare access</span> <span class="show-text">Show choices ⌄</span></div>
+      <div class="accordion-content">
+        <label class="option-label"><input type="checkbox" name="t1_access"><div class="option-text-container"><span class="option-title">Finding healthcare services, clinics and pharmacies</span></div></label>
+      </div>
+    </div>
+    <div class="accordion" style="background:var(--white);">
+      <div class="accordion-content" style="display:block; border-top:none;">
+        <label class="option-label"><input type="checkbox" name="t1_other" onclick="toggleTextInput('t1-other-text', this.checked)"><div class="option-text-container"><span class="option-title">Other topic</span></div></label>
+        <input type="text" class="text-input-box" id="t1-other-text" placeholder="Please specify (optional)">
+        <label class="option-label" style="margin-top:10px; border-top:1px solid var(--border-grey);"><input type="checkbox" name="t1_cannot_remember" class="mutual-exclusive" onclick="clearTopicGroup(this, 't1')"><div class="option-text-container"><span class="option-title">Cannot remember the topic(s)</span></div></label>
+      </div>
+    </div>
+    <button class="btn" onclick="validateAndRouteT1()">CONTINUE</button>
+    <button class="btn btn-secondary" onclick="nextScreen('screen-5', 35)">Go Back</button>
+  </div>
+
+  <!-- SCREEN 7 -->
+  <div class="screen" id="screen-7">
+    <h2>What health topics have you come across <span class="highlight">by chance</span> online?</h2>
+    <div class="badges"><span class="badge">Past 3 months</span><span class="badge">Select all that apply</span></div>
+    <p class="helper-text" style="margin-bottom:20px;">By chance means you saw a post, video, or message without looking for it.</p>
+    <div class="accordion">
+      <div class="accordion-header" onclick="toggleAccordion(this)"><span>1. Symptoms and conditions</span> <span class="show-text">Show choices ⌄</span></div>
+      <div class="accordion-content">
+        <label class="option-label"><input type="checkbox" name="t2_symptoms"><div class="option-text-container"><span class="option-title">Symptoms and possible causes</span></div></label>
+        <label class="option-label"><input type="checkbox" name="t2_conditions"><div class="option-text-container"><span class="option-title">Specific illnesses or health conditions</span></div></label>
+      </div>
+    </div>
+    <div class="accordion">
+      <div class="accordion-header" onclick="toggleAccordion(this)"><span>2. Medicines and treatment</span> <span class="show-text">Show choices ⌄</span></div>
+      <div class="accordion-content">
+        <label class="option-label"><input type="checkbox" name="t2_med_use"><div class="option-text-container"><span class="option-title">Medicine use and dosage</span></div></label>
+        <label class="option-label"><input type="checkbox" name="t2_side_effects"><div class="option-text-container"><span class="option-title">Side effects, warnings and interactions</span></div></label>
+        <label class="option-label"><input type="checkbox" name="t2_treatment"><div class="option-text-container"><span class="option-title">Treatment options</span></div></label>
+      </div>
+    </div>
+    <div class="accordion">
+      <div class="accordion-header" onclick="toggleAccordion(this)"><span>3. Prevention and wellbeing</span> <span class="show-text">Show choices ⌄</span></div>
+      <div class="accordion-content">
+        <label class="option-label"><input type="checkbox" name="t2_prevention"><div class="option-text-container"><span class="option-title">Disease prevention and vaccines</span></div></label>
+        <label class="option-label"><input type="checkbox" name="t2_srh"><div class="option-text-container"><span class="option-title">Sexual and reproductive health</span></div></label>
+        <label class="option-label"><input type="checkbox" name="t2_mental"><div class="option-text-container"><span class="option-title">Mental health and wellbeing</span></div></label>
+        <label class="option-label"><input type="checkbox" name="t2_nutrition"><div class="option-text-container"><span class="option-title">Nutrition, diet and fitness</span></div></label>
+      </div>
+    </div>
+    <div class="accordion">
+      <div class="accordion-header" onclick="toggleAccordion(this)"><span>4. Healthcare access</span> <span class="show-text">Show choices ⌄</span></div>
+      <div class="accordion-content">
+        <label class="option-label"><input type="checkbox" name="t2_access"><div class="option-text-container"><span class="option-title">Finding healthcare services, clinics and pharmacies</span></div></label>
+      </div>
+    </div>
+    <div class="accordion" style="background:var(--white);">
+      <div class="accordion-content" style="display:block; border-top:none;">
+        <label class="option-label"><input type="checkbox" name="t2_other" onclick="toggleTextInput('t2-other-text', this.checked)"><div class="option-text-container"><span class="option-title">Other topic</span></div></label>
+        <input type="text" class="text-input-box" id="t2-other-text" placeholder="Please specify (optional)">
+        <label class="option-label" style="margin-top:10px; border-top:1px solid var(--border-grey);"><input type="checkbox" name="t2_cannot_remember" class="mutual-exclusive" onclick="clearTopicGroup(this, 't2')"><div class="option-text-container"><span class="option-title">Cannot remember the topic(s)</span></div></label>
+      </div>
+    </div>
+    <button class="btn" onclick="validateAndRouteT2()">CONTINUE</button>
+    <button class="btn btn-secondary" onclick="goBackFromT2()">Go Back</button>
+  </div>
+
+  <!-- SCREEN 8 -->
+  <div class="screen" id="screen-8">
+    <h2>How much do you trust health or medicine information from these sources?</h2>
+    <p class="helper-text" style="margin-bottom: 20px;">Your trust options are based on the online sources you selected earlier. Choose one answer for each source. Think about how dependable you find the health or medicine information from it.</p>
+    <div id="trust-cards-container"></div>
+    <button class="btn" onclick="saveTrust()">CONTINUE</button>
+    <button class="btn btn-secondary" onclick="goBackFromTrust()">Go Back</button>
+  </div>
+
+  <!-- SCREEN 9: V1 -->
+  <div class="screen" id="screen-9">
+    <h2>How often do you check if health or medicine information online is correct?</h2>
+    <div class="badges"><span class="badge">Past 3 months</span><span class="badge">Choose the option that best describes your experience</span></div>
+    <div class="card white-card">
+      <label class="option-label"><input type="radio" name="v1_freq" value="always"><div class="option-text-container"><span class="option-title">Always</span><span class="helper-text">I check the information every time I search for it or come across it.</span></div></label>
+      <label class="option-label"><input type="radio" name="v1_freq" value="often"><div class="option-text-container"><span class="option-title">Often</span><span class="helper-text">I check the information on most occasions.</span></div></label>
+      <label class="option-label"><input type="radio" name="v1_freq" value="sometimes"><div class="option-text-container"><span class="option-title">Sometimes</span><span class="helper-text">I check the information on some occasions, but not others.</span></div></label>
+      <label class="option-label"><input type="radio" name="v1_freq" value="never"><div class="option-text-container"><span class="option-title">Never</span><span class="helper-text">I do not check the information against another source or ask someone to confirm whether it is correct.</span></div></label>
+    </div>
+    <button class="btn" onclick="validateAndRouteV1()">CONTINUE</button>
+    <button class="btn btn-secondary" onclick="goBackToBlock2()">Go Back</button>
+  </div>
+
+  <!-- SCREEN 10: V2 -->
+  <div class="screen" id="screen-10">
+    <h2>How do you check if online health information is correct?</h2>
+    <div class="badges"><span class="badge">Past 3 months</span><span class="badge">Select all that apply</span></div>
+    <div class="accordion">
+      <div class="accordion-header" onclick="toggleAccordion(this)"><span>1. Ask a health professional</span> <span class="show-text">Show choices ⌄</span></div>
+      <div class="accordion-content">
+        <label class="option-label"><input type="checkbox" name="v2_pharmacist"><div class="option-text-container"><span class="option-title">Pharmacist or pharmaceutical technologist</span></div></label>
+        <label class="option-label"><input type="checkbox" name="v2_doctor"><div class="option-text-container"><span class="option-title">Doctor, nurse or another health professional</span></div></label>
+      </div>
+    </div>
+    <div class="accordion">
+      <div class="accordion-header" onclick="toggleAccordion(this)"><span>2. Check trusted sources</span> <span class="show-text">Show choices ⌄</span></div>
+      <div class="accordion-content">
+        <label class="option-label"><input type="checkbox" name="v2_official"><div class="option-text-container"><span class="option-title">Checked an official or recognized health website (e.g., WHO)</span></div></label>
+        <label class="option-label"><input type="checkbox" name="v2_original"><div class="option-text-container"><span class="option-title">Checked the original source, author or study</span></div></label>
+      </div>
+    </div>
+    <div class="accordion">
+      <div class="accordion-header" onclick="toggleAccordion(this)"><span>3. Compare information</span> <span class="show-text">Show choices ⌄</span></div>
+      <div class="accordion-content">
+        <label class="option-label"><input type="checkbox" name="v2_compare"><div class="option-text-container"><span class="option-title">Compared across two or more websites, apps or sources</span></div></label>
+      </div>
+    </div>
+    <div class="accordion">
+      <div class="accordion-header" onclick="toggleAccordion(this)"><span>4. Ask other people</span> <span class="show-text">Show choices ⌄</span></div>
+      <div class="accordion-content">
+        <label class="option-label"><input type="checkbox" name="v2_ask_others"><div class="option-text-container"><span class="option-title">Asked a friend, relative or someone else for their opinion</span></div></label>
+      </div>
+    </div>
+    <div class="accordion" style="background:var(--white);">
+      <div class="accordion-content" style="display:block; border-top:none;">
+        <label class="option-label"><input type="checkbox" id="v2_other_cb" name="v2_other" onclick="toggleTextInput('v2-other-text', this.checked)"><div class="option-text-container"><span class="option-title">Other method</span></div></label>
+        <input type="text" class="text-input-box" id="v2-other-text" placeholder="Please specify (optional)">
+      </div>
+    </div>
+    <button class="btn" onclick="validateAndRouteV2()">CONTINUE</button>
+    <button class="btn btn-secondary" onclick="nextScreen('screen-9', 80)">Go Back</button>
+  </div>
+
+  <!-- SCREEN 11: A1 -->
+  <div class="screen" id="screen-11">
+    <h2>After accessing health or medicine information online, what did you do next?</h2>
+    <div class="badges"><span class="badge">Past 3 months</span><span class="badge">Select all that apply</span></div>
+    <p class="helper-text" style="margin-bottom:20px;">Think about any steps you took regarding your health or medicines. <strong>Do not count simply checking whether the information was accurate as an action here.</strong></p>
+
+    <div class="accordion">
+      <div class="accordion-header" onclick="toggleAccordion(this)"><span>1. Further information and advice</span> <span class="show-text">Show choices ⌄</span></div>
+      <div class="accordion-content">
+        <label class="option-label"><input type="checkbox" name="a1_more_info" class="a1-cb"><div class="option-text-container"><span class="option-title">Looked for more information</span></div></label>
+        <label class="option-label"><input type="checkbox" name="a1_pharmacist" class="a1-cb"><div class="option-text-container"><span class="option-title">Sought advice from a pharmacist or pharmaceutical technologist</span></div></label>
+        <label class="option-label"><input type="checkbox" name="a1_doctor" class="a1-cb"><div class="option-text-container"><span class="option-title">Sought advice from a doctor, nurse or another health professional</span></div></label>
+      </div>
+    </div>
+
+    <div class="accordion">
+      <div class="accordion-header" onclick="toggleAccordion(this)"><span>2. Healthcare services</span> <span class="show-text">Show choices ⌄</span></div>
+      <div class="accordion-content">
+        <label class="option-label"><input type="checkbox" name="a1_pharmacy_visit" class="a1-cb"><div class="option-text-container"><span class="option-title">Visited a pharmacy or chemist</span></div></label>
+        <label class="option-label"><input type="checkbox" name="a1_facility_visit" class="a1-cb"><div class="option-text-container"><span class="option-title">Visited a clinic, hospital or other healthcare facility</span></div></label>
+      </div>
+    </div>
+
+    <div class="accordion">
+      <div class="accordion-header" onclick="toggleAccordion(this)"><span>3. Self-care and medicine use</span> <span class="show-text">Show choices ⌄</span></div>
+      <div class="accordion-content">
+        <label class="option-label"><input type="checkbox" name="a1_home_remedy" class="a1-cb"><div class="option-text-container"><span class="option-title">Used a home remedy</span></div></label>
+        <label class="option-label"><input type="checkbox" name="a1_otc" class="a1-cb"><div class="option-text-container"><span class="option-title">Used an over-the-counter (OTC) medicine or product</span></div></label>
+        <label class="option-label"><input type="checkbox" name="a1_med_change" class="a1-cb"><div class="option-text-container"><span class="option-title">Changed how I take or use a medicine</span></div></label>
+      </div>
+    </div>
+
+    <div class="accordion">
+      <div class="accordion-header" onclick="toggleAccordion(this)"><span>4. Health habits, monitoring and sharing</span> <span class="show-text">Show choices ⌄</span></div>
+      <div class="accordion-content">
+        <label class="option-label"><input type="checkbox" name="a1_habit_change" class="a1-cb"><div class="option-text-container"><span class="option-title">Changed a diet, exercise or other health habit</span></div></label>
+        <label class="option-label"><input type="checkbox" name="a1_monitor" class="a1-cb"><div class="option-text-container"><span class="option-title">Waited and monitored symptoms</span></div></label>
+        <label class="option-label"><input type="checkbox" name="a1_share" class="a1-cb"><div class="option-text-container"><span class="option-title">Shared or forwarded the information</span></div></label>
+      </div>
+    </div>
+
+    <div class="accordion" style="background:var(--white);">
+      <div class="accordion-content" style="display:block; border-top:none;">
+        <label class="option-label"><input type="checkbox" id="a1_other_cb" name="a1_other" class="a1-cb" onclick="toggleTextInput('a1-other-text', this.checked)"><div class="option-text-container"><span class="option-title">Other action</span></div></label>
+        <input type="text" class="text-input-box" id="a1-other-text" placeholder="Please specify (optional)">
+        
+        <label class="option-label" style="margin-top:10px; border-top:1px solid var(--border-grey);"><input type="checkbox" id="a1_no_action" class="mutual-exclusive-a1" onclick="clearA1Exclusives(this)"><div class="option-text-container"><span class="option-title">No further action</span></div></label>
+        
+        <label class="option-label" style="margin-top:10px;"><input type="checkbox" id="a1_cannot_remember" class="mutual-exclusive-a1" onclick="clearA1Exclusives(this)"><div class="option-text-container"><span class="option-title">Cannot remember</span></div></label>
+      </div>
+    </div>
+    <button class="btn" onclick="submitSurvey()">SUBMIT SURVEY</button>
+    <button class="btn btn-secondary" onclick="goBackFromA1()">Go Back</button>
+  </div>
+
+  <!-- SCREEN 12: THANK YOU -->
+  <div class="screen" id="screen-12">
+    <div class="card white-card" style="text-align: center; margin-top: 30px;">
+      <h1 style="font-size: 50px; color: var(--evergreen);">✓</h1>
+      <h2>Thank you for your time.</h2>
+      <p>Your answers have been recorded securely. They will help build a clearer picture of how adults in Thika use online health and medicine information.</p>
+      
+      <div style="margin-top: 30px; border-top: 1px solid var(--border-grey); padding-top: 20px;">
+        <p style="font-size: 14px; font-weight: 600;">Know someone in Thika who can help?</p>
+        <button class="btn btn-whatsapp" onclick="shareOnWhatsApp()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Share on WhatsApp
+        </button>
+        <button class="btn btn-secondary" onclick="copyLink()">Copy Link</button>
+      </div>
+      
+      <p style="margin-top: 30px; font-size: 13px; color: var(--text-muted);">You may now close this page.</p>
+    </div>
+  </div>
+
+  <!-- DECLINE SCREEN -->
+  <div class="screen" id="screen-decline">
+    <div class="card white-card" style="text-align: center; margin-top: 50px;">
+      <h1 style="font-size: 40px; color: var(--evergreen);">🤝</h1>
+      <h2>Thank you for considering our study.</h2>
+      <p>Participation is entirely your choice, and we respect your decision. No research response has been submitted. You may now close this page.</p>
+      <button class="btn btn-secondary" onclick="nextScreen('screen-1', 5)">Go Back</button>
+    </div>
+  </div>
+
+  <!-- EXIT SCREEN (Ineligible) -->
+  <div class="screen" id="screen-exit">
+    <div class="card white-card" style="text-align: center; margin-top: 50px;">
+      <h1 style="font-size: 40px; color: var(--evergreen);">✓</h1>
+      <h2>Thank you for your interest.</h2>
+      <p>Based on your answers, you do not meet the criteria for taking part at this time. You may now close this page.</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  var interactionMode = ""; 
+  var activeGroups = [];    
+  var trustRatings = {}; 
+
+  // THEME TOGGLE
+  function toggleTheme() {
+    var html = document.documentElement;
+    var current = html.getAttribute("data-theme");
+    var next = current === "light" ? "dark" : "light";
+    html.setAttribute("data-theme", next);
+    document.getElementById("themeBtn").innerHTML = next === "light" ? "🌙 Dark Mode" : "☀️ Light Mode";
+  }
+
+  // COUNTDOWN (Set to Nov 30, 2026)
+  function startCountdown() {
+    var deadline = new Date("2026-11-30T23:59:59").getTime();
+    var x = setInterval(function() {
+      var now = new Date().getTime();
+      var distance = deadline - now;
+      if (distance < 0) {
+        clearInterval(x);
+        document.getElementById("countdown").innerHTML = "Data collection has closed.";
+        document.getElementById("btn-start").disabled = true;
+        return;
+      }
+      var days = Math.floor(distance / (1000 * 60 * 60 * 24));
+      var hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      var minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+      document.getElementById("countdown").innerHTML = "⏳ Time remaining: " + days + "d " + hours + "h " + minutes + "m";
+    }, 1000);
+  }
+  startCountdown();
+
+  // SHARE FUNCTIONS (For Thank You screen)
+    function shareOnWhatsApp() {
+    // REPLACE THIS WITH YOUR GOLDEN LINK FROM MANAGE DEPLOYMENTS
+    var url = "https://script.google.com/a/macros/s/AKfycbzkJolFY7JgTROU_An6jCc8A4I0v_4-o9JjPZwrr2WXBooWCdFOUlf5qfHUyq3ZCejx/exec";
+    var msg = "Help me with my MKU Pharmacy research! Please take 5 minutes to fill out this anonymous survey on how adults in Thika find health information online. Click here: " + url;
+    window.open("https://wa.me/?text=" + encodeURIComponent(msg), '_blank');
+  }
+
+  function copyLink() {
+    navigator.clipboard.writeText(window.location.href).then(function() {
+      alert("Link copied to clipboard!");
+    }).catch(function() {
+      alert("Could not copy link. Please copy from the address bar.");
+    });
+  }
+
+  // --- REST OF THE JAVASCRIPT LOGIC REMAINS EXACTLY THE SAME ---
+  function toggleReadMore(id) {
+    var el = document.getElementById(id);
+    el.style.display = (el.style.display === "block") ? "none" : "block";
+  }
+
+  function toggleTextInput(id, show) {
+    var el = document.getElementById(id);
+    el.style.display = show ? "block" : "none";
+  }
+
+  function toggleBtn(id, state) {
+    document.getElementById(id).disabled = !state;
+  }
+
+  function toggleAccordion(headerElement) {
+    var accordion = headerElement.parentElement;
+    accordion.classList.toggle('open');
+    var textSpan = headerElement.querySelector('.show-text');
+    if (accordion.classList.contains('open')) {
+      textSpan.innerHTML = 'Hide choices ⌃';
+    } else {
+      textSpan.innerHTML = 'Show choices ⌄';
+    }
+  }
+
+  function clearOtherSources(checkbox) {
+    if (checkbox.checked) {
+      document.querySelectorAll('.src-cb').forEach(cb => cb.checked = false);
+      document.getElementById('src_other_cb').checked = false;
+      document.getElementById('src-other-text').style.display = 'none';
+      document.getElementById('src-other-text').value = '';
+    }
+  }
+
+  function clearTopicGroup(checkbox, groupPrefix) {
+    if (checkbox.checked) {
+      document.querySelectorAll('input[name^="' + groupPrefix + '_"]').forEach(cb => {
+        if(cb !== checkbox) cb.checked = false;
+      });
+      document.getElementById(groupPrefix + '-other-text').style.display = 'none';
+      document.getElementById(groupPrefix + '-other-text').value = '';
+    }
+  }
+
+  function clearA1Exclusives(checkbox) {
+    if (checkbox.checked) {
+      document.querySelectorAll('.a1-cb').forEach(cb => cb.checked = false);
+      document.getElementById('a1-other-text').style.display = 'none';
+      document.getElementById('a1-other-text').value = '';
+      document.getElementById('a1_no_action').checked = false;
+      document.getElementById('a1_cannot_remember').checked = false;
+      checkbox.checked = true;
+    }
+  }
+
+  document.querySelectorAll('.a1-cb').forEach(cb => {
+    cb.addEventListener('change', function() {
+      if (this.checked) { 
+        document.getElementById('a1_no_action').checked = false; 
+        document.getElementById('a1_cannot_remember').checked = false;
+      }
+    });
+  });
+
+  document.querySelectorAll('.src-cb, #src_other_cb').forEach(cb => {
+    cb.addEventListener('change', function() {
+      if (this.checked) { document.getElementById('src_cannot_remember').checked = false; }
+    });
+  });
+
+  ['t1', 't2'].forEach(prefix => {
+    document.querySelectorAll('input[name^="' + prefix + '_"]').forEach(cb => {
+      cb.addEventListener('change', function() {
+        if (this.checked && this.name !== prefix + '_cannot_remember') {
+          document.querySelector('input[name="' + prefix + '_cannot_remember"]').checked = false;
+        }
+      });
+    });
+  });
+
+  function nextScreen(screenId, progressPercent) {
+    document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+    document.getElementById(screenId).classList.add('active');
+    document.getElementById('progressBar').style.width = progressPercent + '%';
+    window.scrollTo(0, 0);
+  }
+
+  function checkConsent() {
+    var consent = document.querySelector('input[name="consent"]:checked').value;
+    if (consent === "yes") { nextScreen('screen-2', 15); } 
+    else { nextScreen('screen-decline', 100); }
+  }
+
+  function checkEligibility() {
+    var age = document.querySelector('input[name="age"]:checked');
+    var ward = document.querySelector('input[name="ward"]:checked');
+    var internet = document.querySelector('input[name="internet"]:checked');
+    if (!age || !ward || !internet) { alert("Please answer all three questions to continue."); return; }
+    if (age.value === "under18" || ward.value === "outside" || internet.value === "no") { nextScreen('screen-exit', 100); } 
+    else { nextScreen('screen-3', 25); }
+  }
+
+  function validateProfile() {
+    var gender = document.querySelector('input[name="gender"]:checked');
+    var role = document.querySelector('input[name="role"]:checked');
+    var health_bg = document.querySelector('input[name="health_bg"]:checked');
+    document.getElementById('btn-profile').disabled = !(gender && role && health_bg);
+  }
+
+  function evaluateInteraction() {
+    var interaction = document.querySelector('input[name="interaction"]:checked');
+    if (!interaction) { alert("Please select an option to continue."); return; }
+    interactionMode = interaction.value;
+
+    if (interactionMode === "neither" || interactionMode === "not-sure") {
+      submitSkippedSurvey();
+    } else if (interactionMode === "chance") {
+      nextScreen('screen-7', 50); 
+    } else {
+      nextScreen('screen-5', 35); 
+    }
+  }
+
+  function submitSkippedSurvey() {
+    var submitBtn = document.querySelector('#screen-4 .btn');
+    submitBtn.innerHTML = "Submitting securely...";
+    submitBtn.disabled = true;
+
+    var data = {
+      timestamp: new Date().toISOString(),
+      consent: getRadioVal('consent'),
+      age: getRadioVal('age'),
+      ward: getRadioVal('ward'),
+      internet: getRadioVal('internet'),
+      gender: getRadioVal('gender'),
+      role: getRadioVal('role'),
+      role_other_text: document.getElementById('role-other-text').value,
+      health_bg: getRadioVal('health_bg'),
+      interaction: interactionMode,
+      sources: "", 
+      src_other_text: "",
+      src_cannot_remember: false,
+      topics_searched: "",
+      t1_other_text: "",
+      topics_incidental: "",
+      t2_other_text: "",
+      trust: "{}",
+      verification_freq: "",
+      verification_methods: "",
+      v2_other_text: "",
+      actions_taken: "",
+      a1_other_text: "",
+      a1_no_action: false
+    };
+
+    google.script.run
+      .withSuccessHandler(function(response) {
+        if (response === "Success") { nextScreen('screen-12', 100); } 
+        else { alert("Error: " + response); submitBtn.innerHTML = "CONTINUE"; submitBtn.disabled = false; }
+      })
+      .withFailureHandler(function(error) {
+        alert("Network error. Please try again.");
+        submitBtn.innerHTML = "CONTINUE"; submitBtn.disabled = false;
+      })
+      .processForm(data);
+  }
+
+  function validateAndSaveSources() {
+    var hasSource = document.querySelector('.src-cb:checked') || 
+                    document.getElementById('src_other_cb').checked || 
+                    document.getElementById('src_cannot_remember').checked;
+    var otherChecked = document.getElementById('src_other_cb').checked;
+    var otherText = document.getElementById('src-other-text').value.trim();
+    
+    if (!hasSource) { alert("Please select at least one source, or select 'Cannot remember'."); return; }
+    if (otherChecked && otherText === "") { alert("Please specify your other source, or uncheck the 'Other source' box."); return; }
+
+    activeGroups = [];
+    if (document.querySelector('.group-1:checked')) activeGroups.push('search');
+    if (document.querySelector('.group-2:checked')) activeGroups.push('social');
+    if (document.querySelector('.group-3:checked')) activeGroups.push('messaging');
+    if (document.querySelector('.group-4:checked')) activeGroups.push('ai');
+    if (otherChecked) activeGroups.push('other');
+
+    var banner = document.getElementById('success-banner');
+    banner.style.display = 'block';
+    setTimeout(function() {
+      banner.style.display = 'none';
+      nextScreen('screen-6', 50);
+    }, 3000);
+  }
+
+  function validateAndRouteT1() {
+    var hasSelection = document.querySelector('input[name^="t1_"]:checked');
+    var otherChecked = document.querySelector('input[name="t1_other"]').checked;
+    var otherText = document.getElementById('t1-other-text').value.trim();
+
+    if (!hasSelection) { alert("Please select at least one topic, or select 'Cannot remember'."); return; }
+    if (otherChecked && otherText === "") { alert("Please specify your other topic, or uncheck the 'Other topic' box."); return; }
+
+    if (interactionMode === "both") {
+      nextScreen('screen-7', 65);
+    } else {
+      if (activeGroups.length === 0) {
+        nextScreen('screen-9', 80); 
+      } else {
+        buildTrustCards();
+        nextScreen('screen-8', 75);
+      }
+    }
+  }
+
+  function validateAndRouteT2() {
+    var hasSelection = document.querySelector('input[name^="t2_"]:checked');
+    var otherChecked = document.querySelector('input[name="t2_other"]').checked;
+    var otherText = document.getElementById('t2-other-text').value.trim();
+
+    if (!hasSelection) { alert("Please select at least one topic, or select 'Cannot remember'."); return; }
+    if (otherChecked && otherText === "") { alert("Please specify your other topic, or uncheck the 'Other topic' box."); return; }
+
+    if (interactionMode === "chance") {
+      nextScreen('screen-9', 80); 
+    } else {
+      if (activeGroups.length === 0) {
+        nextScreen('screen-9', 80); 
+      } else {
+        buildTrustCards();
+        nextScreen('screen-8', 75);
+      }
+    }
+  }
+
+  function goBackFromT2() {
+    if (interactionMode === "both") { nextScreen('screen-6', 50); } 
+    else { nextScreen('screen-4', 25); }
+  }
+
+  function goBackFromTrust() {
+    if (interactionMode === "both") { nextScreen('screen-7', 65); } 
+    else { nextScreen('screen-6', 50); }
+  }
+
+  function buildTrustCards() {
+    var container = document.getElementById('trust-cards-container');
+    container.innerHTML = ""; 
+    trustRatings = {}; 
+
+    var trustCategories = {
+      search: "Search and health websites",
+      social: "Social media and videos",
+      messaging: "Messaging and online communities",
+      ai: "AI tools and chatbots",
+      other: "Other sources you mentioned"
+    };
+
+    activeGroups.forEach(function(groupKey) {
+      var cardHTML = `
+        <div class="trust-card" data-group="${groupKey}">
+          <h3>${trustCategories[groupKey]}</h3>
+          <div class="segmented-control">
+            <div class="segment-btn" onclick="selectTrust(this, '${groupKey}', 'not_at_all')">Not at all</div>
+            <div class="segment-btn" onclick="selectTrust(this, '${groupKey}', 'a_little')">A little</div>
+            <div class="segment-btn" onclick="selectTrust(this, '${groupKey}', 'a_lot')">A lot</div>
+          </div>
+        </div>
+      `;
+      container.innerHTML += cardHTML;
+    });
+  }
+
+  function selectTrust(btn, groupKey, value) {
+    var siblings = btn.parentElement.children;
+    for (var i = 0; i < siblings.length; i++) { siblings[i].classList.remove('selected'); }
+    btn.classList.add('selected');
+    trustRatings[groupKey] = value; 
+  }
+
+  function saveTrust() {
+    var cards = document.querySelectorAll('.trust-card');
+    if (cards.length > 0) {
+      if (Object.keys(trustRatings).length !== cards.length) {
+        alert("Please rate all the sources listed before continuing.");
+        return;
+      }
+    }
+    nextScreen('screen-9', 80);
+  }
+
+  function goBackToBlock2() {
+    if (interactionMode === "chance") { nextScreen('screen-7', 65); } 
+    else {
+      if (activeGroups.length === 0) { nextScreen('screen-6', 50); } 
+      else { nextScreen('screen-8', 75); }
+    }
+  }
+
+  function validateAndRouteV1() {
+    var v1 = document.querySelector('input[name="v1_freq"]:checked');
+    if (!v1) { alert("Please select an option to continue."); return; }
+
+    if (v1.value === "never") { nextScreen('screen-11', 90); } 
+    else { nextScreen('screen-10', 85); }
+  }
+
+  function validateAndRouteV2() {
+    var hasSelection = document.querySelector('input[name^="v2_"]:checked');
+    var otherChecked = document.getElementById('v2_other_cb').checked;
+    var otherText = document.getElementById('v2-other-text').value.trim();
+
+    if (!hasSelection && !otherChecked) { alert("Please select at least one method."); return; }
+    if (otherChecked && otherText === "") { alert("Please specify your other method, or uncheck the 'Other method' box."); return; }
+    
+    nextScreen('screen-11', 90);
+  }
+
+  function goBackFromA1() {
+    var v1 = document.querySelector('input[name="v1_freq"]:checked');
+    if (v1 && v1.value !== "never") { nextScreen('screen-10', 85); } 
+    else { nextScreen('screen-9', 80); }
+  }
+
+  function submitSurvey() {
+    var hasAction = document.querySelector('.a1-cb:checked');
+    var noAction = document.getElementById('a1_no_action').checked;
+    var cannotRemember = document.getElementById('a1_cannot_remember').checked;
+    var otherChecked = document.getElementById('a1_other_cb').checked;
+    var otherText = document.getElementById('a1-other-text').value.trim();
+
+    if (!hasAction && !noAction && !cannotRemember) { alert("Please select at least one action, or select 'No further action' / 'Cannot remember'."); return; }
+    if (otherChecked && otherText === "") { alert("Please specify your other action, or uncheck the 'Other action' box."); return; }
+
+    var submitBtn = document.querySelector('#screen-11 .btn');
+    submitBtn.innerHTML = "Submitting securely...";
+    submitBtn.disabled = true;
+
+    var data = {
+      timestamp: new Date().toISOString(),
+      consent: getRadioVal('consent'),
+      age: getRadioVal('age'),
+      ward: getRadioVal('ward'),
+      internet: getRadioVal('internet'),
+      gender: getRadioVal('gender'),
+      role: getRadioVal('role'),
+      role_other_text: document.getElementById('role-other-text').value,
+      health_bg: getRadioVal('health_bg'),
+      interaction: getRadioVal('interaction'),
+      sources: getCheckedList('.src-cb') + (document.getElementById('src_other_cb').checked ? ", src_other" : ""),
+      src_other_text: document.getElementById('src-other-text').value,
+      src_cannot_remember: document.getElementById('src_cannot_remember').checked,
+      topics_searched: getCheckedList('input[name^="t1_"]'),
+      t1_other_text: document.getElementById('t1-other-text').value,
+      topics_incidental: getCheckedList('input[name^="t2_"]'),
+      t2_other_text: document.getElementById('t2-other-text').value,
+      trust: JSON.stringify(trustRatings),
+      verification_freq: getRadioVal('v1_freq'),
+      verification_methods: getCheckedList('input[name^="v2_"]'),
+      v2_other_text: document.getElementById('v2-other-text').value,
+      actions_taken: getCheckedList('.a1-cb') + (cannotRemember ? ", a1_cannot_remember" : ""),
+      a1_other_text: document.getElementById('a1-other-text').value,
+      a1_no_action: document.getElementById('a1_no_action').checked
+    };
+
+    google.script.run
+      .withSuccessHandler(function(response) {
+        if (response === "Success") { nextScreen('screen-12', 100); } 
+        else { alert("Error: " + response); submitBtn.innerHTML = "SUBMIT SURVEY"; submitBtn.disabled = false; }
+      })
+      .withFailureHandler(function(error) {
+        alert("Network error. Please try again.");
+        submitBtn.innerHTML = "SUBMIT SURVEY"; submitBtn.disabled = false;
+      })
+      .processForm(data);
+  }
+
+  function getRadioVal(name) {
+    var el = document.querySelector('input[name="' + name + '"]:checked');
+    return el ? el.value : "N/A";
+  }
+
+  function getCheckedList(selector) {
+    var vals = [];
+    document.querySelectorAll(selector + ':checked').forEach(function(cb) {
+      vals.push(cb.name || cb.id);
+    });
+    return vals.join(', ');
+  }
+
+</script>
+
+</body>
+</html>
